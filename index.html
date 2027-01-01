@@ -1500,17 +1500,27 @@
       }
     }
 
+    .cockpit-home .speedometer-collapsible {
+      grid-column:1 / -1; grid-row:4; width:100%; min-width:0; margin:4px 0 0;
+      border-top:1px solid var(--border-subtle);
+    }
+    .cockpit-home .speedometer-collapsible > summary {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:7px 2px; color:var(--text-muted); font-size:.78rem; font-weight:600; cursor:pointer; list-style:none;
+    }
+    .cockpit-home .speedometer-collapsible > summary::-webkit-details-marker { display:none; }
+    .cockpit-home .speedometer-collapsible > summary::after { content:"+"; color:var(--text-muted); font-size:1.05rem; }
+    .cockpit-home .speedometer-collapsible[open] > summary::after { content:"−"; }
+    .cockpit-home .speedometer-collapsible-content { display:flex; flex-direction:column; gap:2px; padding:2px 0 4px; }
+    .cockpit-home .speedometer-collapsible-content .speedometer-controls { position:static; margin:0; padding:0; border:0; }
+    .cockpit-home .speedometer-collapsible-content .speedometer-gps-info { position:static; margin:0; width:100%; }
     .cockpit-home .speedometer-card[data-mode] .speedometer-footer {
-      display:grid; grid-column:1 / -1; grid-row:6;
+      display:grid; grid-column:1 / -1; grid-row:5;
       grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
       align-items:center; gap:8px; width:100%; min-width:0;
     }
-    .cockpit-home .speedometer-card[data-mode] .speedometer-footer .speedometer-trip-controls {
-      grid-column:2; grid-row:1; margin:0; padding:0;
-    }
-    .cockpit-home .speedometer-footer details {
-      width:100%; margin:0; min-width:0; align-self:center;
-    }
+    .cockpit-home .speedometer-footer .speedometer-trip-controls { grid-column:2; grid-row:1; margin:0; padding:0; }
+    .cockpit-home .speedometer-footer details { width:100%; margin:0; min-width:0; align-self:center; }
     .cockpit-home .speedometer-footer details summary { padding:7px 8px; font-size:.78rem; }
     .cockpit-home .speedometer-footer .speedometer-vehicle-settings { grid-column:1; grid-row:1; }
     .cockpit-home .speedometer-footer .speedometer-tuning { grid-column:3; grid-row:1; }
@@ -1518,12 +1528,9 @@
     .cockpit-home .speedometer-footer .speedometer-tuning[open] { grid-column:1 / -1; grid-row:2; }
     .cockpit-home .speedometer-footer .speedometer-vehicle-settings[open] ~ .speedometer-tuning[open] { grid-row:3; }
     @media(max-width:560px) {
-      .cockpit-home .speedometer-card[data-mode] .speedometer-footer {
-        grid-row:7; grid-template-columns:1fr 1fr;
-      }
-      .cockpit-home .speedometer-card[data-mode] .speedometer-footer .speedometer-trip-controls {
-        grid-column:1 / -1; grid-row:1;
-      }
+      .cockpit-home .speedometer-collapsible { grid-row:5; }
+      .cockpit-home .speedometer-card[data-mode] .speedometer-footer { grid-row:6; grid-template-columns:1fr 1fr; }
+      .cockpit-home .speedometer-footer .speedometer-trip-controls { grid-column:1 / -1; grid-row:1; }
       .cockpit-home .speedometer-footer .speedometer-vehicle-settings { grid-column:1; grid-row:2; }
       .cockpit-home .speedometer-footer .speedometer-tuning { grid-column:2; grid-row:2; }
       .cockpit-home .speedometer-footer .speedometer-vehicle-settings[open],
@@ -1531,7 +1538,6 @@
       .cockpit-home .speedometer-footer .speedometer-vehicle-settings[open] ~ .speedometer-tuning,
       .cockpit-home .speedometer-footer .speedometer-vehicle-settings[open] ~ .speedometer-tuning[open] { grid-row:4; }
     }
-
     /* Verbrauch & Rekuperation ohne Hintergrund */
     .cockpit-home .speedometer-footer .speedometer-vehicle-settings,
     .cockpit-home .speedometer-footer .speedometer-vehicle-settings summary {
@@ -1784,15 +1790,20 @@
         </div>
         <div class="speedometer-altimeter" role="status" aria-label="GPS-Höhe"><span>HÖHE</span><strong id="speedometer-altitude">— m</strong></div>
 
-        <div class="speedometer-controls">
-          <label class="speedometer-sound-toggle"><input id="speedometer-sound" type="checkbox" onchange="toggleMotorSound(this.checked)" /> Motorsound</label>
-          <label class="speedometer-sound-style">Klang <select id="motor-sound-style" aria-label="Motorsound auswählen" onchange="updateMotorSound()"><option value="diesel">Diesel</option><option value="benziner">Benziner</option><option value="sportwagen">Sportwagen</option><option value="elektro">Elektro (Porsche/Audi)</option><option value="elektro_porsche">Elektro Sport · Porsche</option><option value="elektro_audi">Elektro GT · Audi</option><option value="elektro_vorlage" selected>Elektro · Sounddesign</option></select></label>
-          <label class="speedometer-volume-control">Lautstärke <input id="motor-sound-volume" type="range" min="0" max="100" value="70" aria-label="Motorsound-Lautstärke" oninput="setMotorVolume(this.value)" /><output id="motor-sound-volume-value" for="motor-sound-volume">70 %</output></label>
-        </div>
-        <div class="speedometer-gps-info">
-          <p id="speedometer-status" class="speedometer-status">Warte auf GPS-Signal …</p>
-          <div class="speedometer-meta"><span>GPS-Genauigkeit: <strong id="speedometer-accuracy">—</strong></span><span>Aktualisiert: <strong id="speedometer-updated">—</strong></span></div>
-        </div>
+        <details class="speedometer-collapsible">
+          <summary>Motorsound &amp; GPS</summary>
+          <div class="speedometer-collapsible-content">
+            <div class="speedometer-controls">
+              <label class="speedometer-sound-toggle"><input id="speedometer-sound" type="checkbox" onchange="toggleMotorSound(this.checked)" /> Motorsound</label>
+              <label class="speedometer-sound-style">Klang <select id="motor-sound-style" aria-label="Motorsound auswählen" onchange="updateMotorSound()"><option value="diesel">Diesel</option><option value="benziner">Benziner</option><option value="sportwagen">Sportwagen</option><option value="elektro">Elektro (Porsche/Audi)</option><option value="elektro_porsche">Elektro Sport · Porsche</option><option value="elektro_audi">Elektro GT · Audi</option><option value="elektro_vorlage" selected>Elektro · Sounddesign</option></select></label>
+              <label class="speedometer-volume-control">Lautstärke <input id="motor-sound-volume" type="range" min="0" max="100" value="70" aria-label="Motorsound-Lautstärke" oninput="setMotorVolume(this.value)" /><output id="motor-sound-volume-value" for="motor-sound-volume">70 %</output></label>
+            </div>
+            <div class="speedometer-gps-info">
+              <p id="speedometer-status" class="speedometer-status">Warte auf GPS-Signal …</p>
+              <div class="speedometer-meta"><span>GPS-Genauigkeit: <strong id="speedometer-accuracy">—</strong></span><span>Aktualisiert: <strong id="speedometer-updated">—</strong></span></div>
+            </div>
+          </div>
+        </details>
         <div class="speedometer-footer">
           <details class="speedometer-vehicle-settings"><summary>Verbrauch &amp; Rekuperation</summary><div class="speedometer-tuning-grid">
             <div class="speedometer-tuning-row"><label for="energy-consumption-setting"><span>Verbrauch</span><span><output id="energy-consumption-value">100</output> %</span></label><input id="energy-consumption-setting" type="range" min="0" max="250" step="5" value="100" oninput="updateEnergySettings()" /><small>Passt die geschätzte Leistungsaufnahme an.</small></div>
@@ -4392,3 +4403,6 @@
 </body>
 </html>
 ```[cite: 1]
+
+
+
