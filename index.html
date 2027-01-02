@@ -428,21 +428,29 @@
     }
 
     .settings-panel {
-      position: absolute;
-      top: calc(100% + 10px);
-      right: 26px;
-      z-index: 60;
-      width: min(640px, calc(100vw - 32px));
-      padding: 14px;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      right: auto;
+      z-index: 3000;
+      transform: translate(-50%, -50%);
+      width: min(760px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      padding: 18px;
       border-radius: 18px;
       border: 1px solid var(--border-strong);
       background: var(--surface-elevated);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
-      box-shadow: var(--shadow-modal);
+      box-shadow: 0 0 0 100vmax rgba(0,0,0,.62), var(--shadow-modal);
     }
 
     .settings-panel[hidden] { display: none; }
+    .settings-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .settings-panel-heading h2 { margin:0; font-size:1.15rem; }
+    .settings-panel .speedometer-collapsible, .settings-panel .speedometer-vehicle-settings, .settings-panel .speedometer-tuning { width:100%; margin:0; }
+    .settings-panel .speedometer-collapsible-content { padding:12px; }
     .control-groups { display: flex; flex-direction: column; gap: 10px; }
     .control-group {
       border: 1px solid var(--border-subtle);
@@ -720,6 +728,11 @@
     .speedometer-gps-info { margin: 8px auto 4px; width:100%; }
     .speedometer-gps-info .speedometer-status { font-size:.78rem; min-height:1em; margin:2px 0; }
     .speedometer-gps-info .speedometer-meta { font-size:.72rem; gap:10px; margin:2px 0; }
+    .speedometer-trip-results { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; width:100%; min-width:0; }
+    .speedometer-trip-result { min-width:0; padding:7px 9px; border:1px solid var(--border-subtle); border-radius:10px; background:var(--surface-card); }
+    .speedometer-trip-result span { display:block; color:var(--text-muted); font-size:.68rem; }
+    .speedometer-trip-result strong { display:block; margin-top:3px; font-size:clamp(.75rem,1vw,.95rem); white-space:nowrap; }
+    @media(max-width:560px) { .speedometer-trip-results { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .speedometer-trip-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin:6px auto 0; }
     .speedometer-trip-controls button { min-width:64px; min-height:32px; padding:5px 10px; touch-action:manipulation; }
     .speedometer-gps-dot { display:none; }
@@ -1183,7 +1196,7 @@
       header { padding: 12px 16px; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
       header .clock-panel { grid-column: 1 / -1; grid-row: 2; justify-self: center; padding: 4px 0; gap: 12px; }
       header > .weather-block { grid-column: 2; grid-row: 1; justify-self: end; }
-      .settings-panel { right: 16px; }
+      .settings-panel { left:50%; right:auto; width:calc(100vw - 24px); max-height:calc(100vh - 24px); }
       .tile-management .control-group-content > .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       main { padding: 16px 16px 28px; }
       .grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 12px; }
@@ -1520,6 +1533,7 @@
       align-items:center; gap:8px; width:100%; min-width:0;
     }
     .cockpit-home .speedometer-footer .speedometer-trip-controls { grid-column:2; grid-row:1; margin:0; padding:0; }
+    .cockpit-home .speedometer-footer .speedometer-trip-results { grid-column:1 / -1; grid-row:2; }
     .cockpit-home .speedometer-footer details { width:100%; margin:0; min-width:0; align-self:center; }
     .cockpit-home .speedometer-footer details summary { padding:7px 8px; font-size:.78rem; }
     .cockpit-home .speedometer-footer .speedometer-vehicle-settings { grid-column:1; grid-row:1; }
@@ -1531,8 +1545,9 @@
       .cockpit-home .speedometer-collapsible { grid-row:5; }
       .cockpit-home .speedometer-card[data-mode] .speedometer-footer { grid-row:6; grid-template-columns:1fr 1fr; }
       .cockpit-home .speedometer-footer .speedometer-trip-controls { grid-column:1 / -1; grid-row:1; }
-      .cockpit-home .speedometer-footer .speedometer-vehicle-settings { grid-column:1; grid-row:2; }
-      .cockpit-home .speedometer-footer .speedometer-tuning { grid-column:2; grid-row:2; }
+      .cockpit-home .speedometer-footer .speedometer-trip-results { grid-column:1 / -1; grid-row:2; }
+      .cockpit-home .speedometer-footer .speedometer-vehicle-settings { grid-column:1; grid-row:3; }
+      .cockpit-home .speedometer-footer .speedometer-tuning { grid-column:2; grid-row:3; }
       .cockpit-home .speedometer-footer .speedometer-vehicle-settings[open],
       .cockpit-home .speedometer-footer .speedometer-tuning[open] { grid-column:1 / -1; grid-row:3; }
       .cockpit-home .speedometer-footer .speedometer-vehicle-settings[open] ~ .speedometer-tuning,
@@ -1628,6 +1643,7 @@
     </div>
 
     <div id="settings-panel" class="settings-panel" hidden>
+      <div class="settings-panel-heading"><h2>Einstellungen</h2><button type="button" onclick="closeSettings()" aria-label="Einstellungen schließen">Schließen</button></div>
       <section class="control-groups" aria-label="Launcher-Einstellungen">
         <div class="control-group-content">
           <div class="theme-picker" aria-label="Hintergrund auswählen">
@@ -1641,6 +1657,7 @@
           <button type="button" id="key-sound-toggle" aria-pressed="true" onclick="toggleKeySound()">Tastenton: Ein</button>
         </div>
       </section>
+      <div id="speedometer-settings-groups" class="control-groups" aria-label="Tacho- und Fahrzeugeinstellungen"></div>
     </div>
   </header>
 
@@ -1817,6 +1834,12 @@
             <div class="speedometer-tuning-row"><label for="motor-sound-bass"><span>Bass</span><span><output id="motor-sound-bass-value">0</output> dB</span></label><input id="motor-sound-bass" type="range" min="-12" max="12" step="1" value="0" oninput="updateMotorSoundControls()" /></div>
             <div class="speedometer-tuning-row"><label for="motor-sound-treble"><span>Höhen</span><span><output id="motor-sound-treble-value">0</output> dB</span></label><input id="motor-sound-treble" type="range" min="-12" max="12" step="1" value="0" oninput="updateMotorSoundControls()" /></div>
           </div></details>
+          <div class="speedometer-trip-results" aria-label="GPS-Fahrtergebnisse">
+            <div class="speedometer-trip-result"><span>Fahrtdauer</span><strong id="speedometer-trip-duration">00:00:00</strong></div>
+            <div class="speedometer-trip-result"><span>Strecke</span><strong id="speedometer-trip-distance">0,00 km</strong></div>
+            <div class="speedometer-trip-result"><span>Ø Geschwindigkeit</span><strong id="speedometer-trip-average">0,0 km/h</strong></div>
+            <div class="speedometer-trip-result"><span>Höchstgeschwindigkeit</span><strong id="speedometer-trip-maximum">—</strong></div>
+          </div>
           <div class="speedometer-trip-controls" aria-label="GPS-Streckenmessung">
             <button type="button" id="speedometer-trip-start" onclick="startGpsTrip()">Start</button>
             <button type="button" id="speedometer-trip-stop" onclick="stopGpsTrip()" disabled>Stopp</button>
@@ -2298,6 +2321,7 @@
     let gpsSignalWatchId = null;
     let gpsTripActive = false;
     let gpsTripStartedAt = 0;
+    let gpsTripElapsedSeconds = 0;
     let gpsTripDistanceMeters = 0;
     let gpsTripMaximumSpeedKmh = 0;
     let gpsTripLastPoint = null;
@@ -2993,6 +3017,14 @@
       }, { enableHighAccuracy: false, maximumAge: 900000, timeout: 12000 });
     }
 
+    function moveSpeedometerSettingsToPanel() {
+      const target = document.getElementById("speedometer-settings-groups");
+      [".speedometer-collapsible", ".speedometer-vehicle-settings", ".speedometer-tuning"].forEach(selector => {
+        const settings = document.querySelector(`#speedometer-card ${selector}`);
+        if (settings) target.appendChild(settings);
+      });
+    }
+
     function toggleSettings() {
       const panel = document.getElementById("settings-panel");
       const button = document.getElementById("settings-button");
@@ -3506,7 +3538,8 @@
     }
 
     function updateGpsTripDisplay() {
-      const elapsedSeconds = gpsTripActive ? (Date.now() - gpsTripStartedAt) / 1000 : 0;
+      if (gpsTripActive) gpsTripElapsedSeconds = (Date.now() - gpsTripStartedAt) / 1000;
+      const elapsedSeconds = gpsTripElapsedSeconds;
       const distanceKm = gpsTripDistanceMeters / 1000;
       const averageKmh = elapsedSeconds > 0 ? distanceKm / (elapsedSeconds / 3600) : 0;
       const distanceText = `${distanceKm.toFixed(2).replace(".", ",")} km`;
@@ -3516,6 +3549,10 @@
       document.getElementById("gps-trip-distance").textContent = distanceText;
       document.getElementById("gps-trip-average").textContent = averageText;
       document.getElementById("gps-trip-maximum").textContent = maximumText;
+      document.getElementById("speedometer-trip-duration").textContent = formatTripDuration(elapsedSeconds);
+      document.getElementById("speedometer-trip-distance").textContent = distanceText;
+      document.getElementById("speedometer-trip-average").textContent = averageText;
+      document.getElementById("speedometer-trip-maximum").textContent = maximumText;
       updateGpsAssistStatus();
     }
 
@@ -3537,6 +3574,7 @@
     function startGpsTrip() {
       gpsTripActive = true;
       gpsTripStartedAt = Date.now();
+      gpsTripElapsedSeconds = 0;
       gpsTripDistanceMeters = 0;
       gpsTripMaximumSpeedKmh = 0;
       gpsTripLastPoint = null;
@@ -4345,6 +4383,7 @@
       }
     });
 
+    moveSpeedometerSettingsToPanel();
     drawSpeedometerTicks();
     applyAppearance();
     syncAutomaticTrafficControls();
